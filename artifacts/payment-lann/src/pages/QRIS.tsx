@@ -1,62 +1,8 @@
-import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Send } from "lucide-react";
 
 interface QRISProps {
   onBack: () => void;
-}
-
-function drawQR(canvas: HTMLCanvasElement) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  const S = 220, M = 4, cell = (S - M * 2) / 25;
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, S, S);
-  ctx.fillStyle = "#111";
-
-  let s = 87776960369 % 999999;
-  const rng = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-
-  const sq = (col: number, row: number) => {
-    ctx.fillRect(M + col * cell, M + row * cell, cell - 1, cell - 1);
-  };
-  const finder = (cx: number, cy: number) => {
-    for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) {
-      if (i === 0 || i === 6 || j === 0 || j === 6) sq(cx + j, cy + i);
-    }
-    for (let i = 2; i < 5; i++) for (let j = 2; j < 5; j++) sq(cx + j, cy + i);
-  };
-  finder(0, 0); finder(18, 0); finder(0, 18);
-  for (let i = 8; i < 17; i++) { if (i % 2 === 0) { sq(i, 6); sq(6, i); } }
-
-  const forbidden = new Set<string>();
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
-    forbidden.add(`${i},${j}`); forbidden.add(`${17 + i},${j}`); forbidden.add(`${i},${17 + j}`);
-  }
-  for (let i = 6; i <= 18; i++) { forbidden.add(`${i},6`); forbidden.add(`6,${i}`); }
-
-  for (let r = 0; r < 25; r++) for (let c = 0; c < 25; c++) {
-    if (!forbidden.has(`${c},${r}`) && rng() > 0.45) sq(c, r);
-  }
-
-  const cx = S / 2, cy = S / 2, lw = 38;
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(cx - lw / 2 - 2, cy - lw / 2 - 2, lw + 4, lw + 4);
-  ctx.fillStyle = "#f5c518";
-  ctx.beginPath();
-  (ctx as any).roundRect?.(cx - lw / 2, cy - lw / 2, lw, lw, 6) || ctx.rect(cx - lw / 2, cy - lw / 2, lw, lw);
-  ctx.fill();
-  ctx.fillStyle = "#422006";
-  ctx.font = "bold 18px Inter, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("L", cx, cy + 1);
-}
-
-function copyDana() {
-  navigator.clipboard.writeText("087776960369").catch(() => {});
-  const t = document.getElementById("dana-toast");
-  if (t) { t.classList.add("opacity-100"); setTimeout(() => t.classList.remove("opacity-100"), 2200); }
 }
 
 const cardVariants = {
@@ -64,13 +10,17 @@ const cardVariants = {
   visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.07, duration: 0.45, ease: "easeOut" } }),
 };
 
-export default function QRIS({ onBack }: QRISProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { if (canvasRef.current) drawQR(canvasRef.current); }, []);
+function copyDana() {
+  navigator.clipboard.writeText("087776960369").catch(() => {});
+  const t = document.getElementById("dana-toast");
+  if (t) { t.classList.add("opacity-100"); setTimeout(() => t.classList.remove("opacity-100"), 2200); }
+}
 
+export default function QRIS({ onBack }: QRISProps) {
   return (
     <div className="min-h-screen bg-background grid-pattern">
       <div className="max-w-md mx-auto px-4 pb-24">
+
         {/* Header */}
         <div className="flex items-center gap-4 pt-12 pb-6">
           <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={onBack}
@@ -80,35 +30,50 @@ export default function QRIS({ onBack }: QRISProps) {
           <h1 className="text-xl font-bold">QRIS &amp; Info Bayar</h1>
         </div>
 
-        {/* QRIS Card */}
-        <motion.div custom={0} variants={cardVariants} initial="hidden" animate="visible"
-          className="bg-white rounded-3xl p-5 mb-4 flex flex-col items-center"
-          style={{ boxShadow: "0 8px 40px rgba(0,0,0,.5), 0 0 30px rgba(245,197,24,.1)" }}>
-          <div className="w-full rounded-xl px-4 py-3 flex justify-between items-center mb-4"
-            style={{ background: "linear-gradient(135deg,#c00,#e00)" }}>
-            <span className="text-white font-black text-base tracking-wide">🇮🇩 QRIS</span>
-            <div className="text-right">
-              <div className="text-white font-bold text-sm">PAYMENT LANN</div>
-              <div className="text-white/70 text-xs">Nasional</div>
-            </div>
-          </div>
-          <p className="text-gray-800 font-bold text-sm mb-1">PAYMENT LANN</p>
-          <p className="text-gray-500 text-xs mb-4">NMID: ID1023400087776960369</p>
-          <canvas ref={canvasRef} width={220} height={220} className="mb-3" />
-          <p className="text-gray-400 text-xs mb-4">Scan menggunakan aplikasi apapun</p>
-          <div className="w-full rounded-xl px-4 py-2 flex justify-between items-center"
-            style={{ background: "linear-gradient(135deg,#003580,#0054b3)" }}>
-            <span className="text-white text-xs font-semibold">GPN</span>
-            <span className="text-white/70 text-xs">Dijamin Bank Indonesia</span>
-          </div>
+        {/* ── FOTO QRIS ── */}
+        <motion.div custom={0} variants={cardVariants} initial="hidden" animate="visible" className="mb-4">
+          <img
+            src="/qris.jpg"
+            alt="QRIS Payment LANN"
+            className="w-full rounded-3xl object-cover"
+            style={{ boxShadow: "0 8px 40px rgba(0,0,0,.6), 0 0 40px rgba(245,197,24,.08)" }}
+          />
         </motion.div>
 
-        {/* Status Banner */}
-        <motion.div custom={1} variants={cardVariants} initial="hidden" animate="visible"
+        {/* ── TELEGRAM GROUP ── */}
+        <motion.a
+          custom={1} variants={cardVariants} initial="hidden" animate="visible"
+          href="https://t.me/+1zw0q5Ax7b4zNmZl"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-between p-4 rounded-2xl border border-blue-400/25 mb-4 transition-all"
+          style={{ background: "linear-gradient(135deg,rgba(37,99,235,.12),rgba(37,99,235,.05))" }}
+          whileHover={{ scale: 1.01, borderColor: "rgba(96,165,250,.5)" }}
+          whileTap={{ scale: 0.98 }}
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0"
+              style={{ background: "linear-gradient(135deg,#2563eb,#1d4ed8)" }}>
+              <Send size={20} className="text-white" style={{ transform: "rotate(-30deg)" }} />
+            </div>
+            <div>
+              <p className="font-bold text-sm text-blue-300">Grup Telegram</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Gabung untuk info &amp; order</p>
+            </div>
+          </div>
+          <span className="text-xs bg-blue-500/20 text-blue-300 px-3 py-1.5 rounded-full font-semibold flex-shrink-0">
+            GABUNG
+          </span>
+        </motion.a>
+
+        {/* ── STATUS BANNER ── */}
+        <motion.div
+          custom={2} variants={cardVariants} initial="hidden" animate="visible"
           onClick={copyDana}
-          className="flex items-center justify-between p-4 rounded-2xl border border-emerald-400/25 mb-4 cursor-pointer transition-all hover:border-emerald-400/40"
+          className="flex items-center justify-between p-4 rounded-2xl border border-emerald-400/25 mb-4 cursor-pointer transition-all"
           style={{ background: "linear-gradient(135deg,rgba(52,211,153,.1),rgba(52,211,153,.05))" }}
-          whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }}>
+          whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }}
+        >
           <div className="flex items-center gap-3">
             <span className="relative flex h-3 w-3">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -122,18 +87,15 @@ export default function QRIS({ onBack }: QRISProps) {
           <span className="text-xs bg-emerald-400/20 text-emerald-400 px-3 py-1.5 rounded-full font-semibold">SALIN</span>
         </motion.div>
 
-        {/* INFO PEMBAYARAN */}
-        <motion.div custom={2} variants={cardVariants} initial="hidden" animate="visible"
+        {/* ── INFO PEMBAYARAN ── */}
+        <motion.div custom={3} variants={cardVariants} initial="hidden" animate="visible"
           className="rounded-2xl border border-white/7 overflow-hidden mb-3" style={{ background: "#0d1225" }}>
           <div className="flex items-center gap-3 px-5 py-3 border-b border-white/7" style={{ background: "rgba(245,197,24,.05)" }}>
             <span className="text-lg">💳</span>
             <h3 className="font-bold text-sm">INFO PEMBAYARAN</h3>
           </div>
           <div className="p-5 space-y-3">
-            {[
-              { label: "DANA", val: "087776960369" },
-              { label: "A/N", val: "JAN****" },
-            ].map(r => (
+            {[{ label: "DANA", val: "087776960369" }, { label: "A/N", val: "JAN****" }].map(r => (
               <div key={r.label} className="flex gap-2 text-sm">
                 <span className="text-muted-foreground flex-shrink-0">•</span>
                 <div><span className="text-muted-foreground">{r.label}: </span><span className="font-semibold">{r.val}</span></div>
@@ -149,8 +111,8 @@ export default function QRIS({ onBack }: QRISProps) {
           </div>
         </motion.div>
 
-        {/* DAFTAR FEE ADMIN */}
-        <motion.div custom={3} variants={cardVariants} initial="hidden" animate="visible"
+        {/* ── DAFTAR FEE ADMIN ── */}
+        <motion.div custom={4} variants={cardVariants} initial="hidden" animate="visible"
           className="rounded-2xl border border-white/7 overflow-hidden mb-3" style={{ background: "#0d1225" }}>
           <div className="flex items-center gap-3 px-5 py-3 border-b border-white/7" style={{ background: "rgba(245,197,24,.05)" }}>
             <span className="text-lg">📊</span>
@@ -177,8 +139,8 @@ export default function QRIS({ onBack }: QRISProps) {
           </div>
         </motion.div>
 
-        {/* READ BEFORE TF */}
-        <motion.div custom={4} variants={cardVariants} initial="hidden" animate="visible"
+        {/* ── READ BEFORE TF ── */}
+        <motion.div custom={5} variants={cardVariants} initial="hidden" animate="visible"
           className="rounded-2xl border border-white/7 overflow-hidden mb-3" style={{ background: "#0d1225" }}>
           <div className="flex items-center gap-3 px-5 py-3 border-b border-white/7" style={{ background: "rgba(245,197,24,.05)" }}>
             <span className="text-lg">⚠️</span>
