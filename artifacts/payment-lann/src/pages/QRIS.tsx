@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowLeft, Send } from "lucide-react";
+import qrisImg from "@assets/IMG_20260504_195152_003_1777895523508.jpg";
 
 interface QRISProps {
   onBack: () => void;
@@ -33,7 +34,7 @@ export default function QRIS({ onBack }: QRISProps) {
         {/* ── FOTO QRIS ── */}
         <motion.div custom={0} variants={cardVariants} initial="hidden" animate="visible" className="mb-4">
           <img
-            src="/qris.jpg"
+            src={qrisImg}
             alt="QRIS Payment LANN"
             className="w-full rounded-3xl object-cover"
             style={{ boxShadow: "0 8px 40px rgba(0,0,0,.6), 0 0 40px rgba(245,197,24,.08)" }}
