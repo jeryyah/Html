@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "ymAlmLgOCkglLkysROwCs"
+uri = "file://payment-lann.zip"
+type = "unspecified"
+title = "Payment LANN - Full HTML (Download)"
