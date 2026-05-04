@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, ArrowDownLeft, CreditCard, Wallet, Bell, Settings, TrendingUp, Shield, Zap, ChevronRight, Plus } from "lucide-react";
+import { ArrowUpRight, QrCode, CreditCard, Wallet, Bell, Settings, TrendingUp, Shield, ChevronRight, Plus } from "lucide-react";
 import SendPayment from "./SendPayment";
 import Transactions from "./Transactions";
+import QRIS from "./QRIS";
 
 const cardVariants = {
   hidden: { opacity: 0, y: 24 },
@@ -21,7 +22,7 @@ const transactions = [
   { id: 5, name: "Electricity", type: "debit", amount: -85.00, time: "3 days ago", icon: "⚡", category: "Bills" },
 ];
 
-type ActivePage = "dashboard" | "send" | "transactions";
+type ActivePage = "dashboard" | "send" | "transactions" | "qris";
 
 export default function Dashboard() {
   const [activePage, setActivePage] = useState<ActivePage>("dashboard");
@@ -34,6 +35,7 @@ export default function Dashboard() {
 
   if (activePage === "send") return <SendPayment onBack={() => setActivePage("dashboard")} />;
   if (activePage === "transactions") return <Transactions onBack={() => setActivePage("dashboard")} />;
+  if (activePage === "qris") return <QRIS onBack={() => setActivePage("dashboard")} />;
 
   return (
     <div className="min-h-screen bg-background grid-pattern">
@@ -136,7 +138,7 @@ export default function Dashboard() {
         >
           {[
             { icon: <ArrowUpRight size={20} />, label: "Send", color: "text-amber-400", action: () => setActivePage("send") },
-            { icon: <ArrowDownLeft size={20} />, label: "Receive", color: "text-emerald-400", action: () => {} },
+            { icon: <QrCode size={20} />, label: "QRIS", color: "text-emerald-400", action: () => setActivePage("qris") },
             { icon: <Wallet size={20} />, label: "Top Up", color: "text-blue-400", action: () => {} },
             { icon: <Plus size={20} />, label: "More", color: "text-purple-400", action: () => {} },
           ].map((item, i) => (
@@ -233,8 +235,8 @@ export default function Dashboard() {
         <div className="max-w-md mx-auto px-6 py-4 flex justify-around">
           {[
             { icon: <Wallet size={20} />, label: "Home", active: true },
+            { icon: <QrCode size={20} />, label: "QRIS", active: false, action: () => setActivePage("qris") },
             { icon: <ArrowUpRight size={20} />, label: "Send", active: false, action: () => setActivePage("send") },
-            { icon: <CreditCard size={20} />, label: "Cards", active: false },
             { icon: <Settings size={20} />, label: "Settings", active: false },
           ].map((item, i) => (
             <button
